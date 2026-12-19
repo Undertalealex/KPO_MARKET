@@ -1,0 +1,41 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/orders}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:orders}
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:market}
+    password: ${RABBIT_PASSWORD:market}
+    # ожидаем подтверждения брокера и отслеживаем сообщения без маршрута
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 20
+        concurrency: 2
+        default-requeue-rejected: false
+  task:
+    scheduling:
+      pool:
+        size: 2
+
+market:
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_MS:500}
+    batch-size: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
