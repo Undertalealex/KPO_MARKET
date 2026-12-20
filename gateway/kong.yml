@@ -1,0 +1,35 @@
+# декларативная конфигурация Kong без базы данных
+# шлюз направляет запросы /api/... в соответствующий сервис
+# заголовок X-User-Id передаётся без изменений
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: order-service
+    url: http://order-service:8081/orders
+    connect_timeout: 3000
+    read_timeout: 30000
+    retries: 0
+    routes:
+      - name: orders
+        paths: [/api/orders]
+        strip_path: true
+
+  - name: payments-service
+    url: http://payments-service:8082/accounts
+    connect_timeout: 3000
+    read_timeout: 30000
+    retries: 0
+    routes:
+      - name: accounts
+        paths: [/api/accounts]
+        strip_path: true
+
+plugins:
+  # разрешаем обращения к шлюзу из Swagger UI на порту 8090
+  - name: cors
+    config:
+      origins: ["*"]
+      methods: [GET, POST, OPTIONS]
+      headers: [Content-Type, Accept, X-User-Id]
+      exposed_headers: [Location]
